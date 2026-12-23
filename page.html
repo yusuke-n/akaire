@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>赤入れ: {{TITLE}}</title>
+<style>
+:root{--bg:#fff;--side:#f5f6f7;--fg:#1d2126;--sub:#5c6670;--line:#d5dadf;--red:#c2281d;--redbg:#fdf0ee;--hl:#fff5cf;--ok:#1f7a45;--add:#e7f5ea}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--fg);background:var(--bg);font:15px/1.75 "Yu Gothic UI","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP",sans-serif}
+button,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #1b62c4;outline-offset:1px}
+header{position:sticky;top:0;z-index:5;height:52px;display:flex;gap:14px;align-items:center;padding:0 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+header b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .sp{flex:1}
+.b{border:1px solid var(--line);background:var(--bg);border-radius:5px;padding:3px 12px;cursor:pointer;white-space:nowrap}
+.b:hover{background:var(--side)}
+.b.main{background:var(--red);border-color:var(--red);color:#fff}.b.main:hover{background:#a32017}
+.b.main:disabled{opacity:.5;cursor:default}
+.wrap{display:grid;grid-template-columns:320px minmax(0,1fr)}
+aside{position:sticky;top:52px;height:calc(100vh - 52px);display:flex;flex-direction:column;background:var(--side);border-right:1px solid var(--line);font-size:13px;line-height:1.5}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;padding:10px;border:0;background:none;cursor:pointer;color:var(--sub);border-bottom:2px solid transparent}
+.tabs [aria-selected=true]{color:var(--fg);font-weight:600;border-color:var(--red)}
+.pane{overflow:auto;flex:1;padding:8px 0}
+.pane[hidden]{display:none}
+#toc a{display:block;padding:4px 14px;color:inherit;text-decoration:none}#toc a:hover{background:#e8ebee}
+#toc .t2{padding-left:30px}#toc .t3{padding-left:46px;color:var(--sub)}
+.item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 14px;cursor:pointer}
+.item:hover{background:#e8ebee}
+.item small{display:block;color:var(--sub)}.item span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+.item.done span{color:var(--sub)}
+.note{overflow-wrap:anywhere;padding:12px 14px;color:var(--sub)}
+main{position:relative;padding:20px 40px 50vh 84px;max-width:1180px;min-width:0}
+h1,h2,h3{line-height:1.4;margin:1.5em 0 .5em}h1{font-size:25px;border-bottom:1px solid var(--line);padding-bottom:5px}h2{font-size:20px}h3{font-size:16.5px}
+.gap{height:.8em}
+.li{display:flex;gap:8px;padding-left:calc(var(--d)*22px)}.mk{color:var(--sub)}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:var(--side);white-space:nowrap}
+code{background:#eef0f2;border-radius:3px;padding:1px 5px;font-size:.92em}
+.code{background:var(--side);border:1px solid var(--line);padding:10px 14px;margin:10px 0;font-family:Consolas,"Noto Sans Mono CJK JP",monospace;font-size:14px}.code .ln{white-space:pre-wrap}
+h4,h5,h6{font-size:15px;margin:1.3em 0 .4em}
+main img{max-width:100%;height:auto;vertical-align:middle}main a,.lnk{color:#1b62c4}.lnk{text-decoration:underline dotted}.img{color:var(--sub);border:1px dashed var(--line);padding:2px 8px}
+#stale{display:flex;gap:10px;align-items:center;color:var(--red)}
+details{margin-bottom:16px}summary{cursor:pointer;color:var(--sub)}
+.quote{margin-bottom:.8em;border-left:3px solid var(--line);padding-left:16px;color:var(--sub)}
+/* topを指定しないので、行の高さの位置を保ったまま左端に並ぶ */
+.add{position:absolute;left:14px;width:50px;height:26px;padding:0;border:0;background:none;color:#8a949e;font:12px/26px Consolas,monospace;text-align:right;cursor:pointer;user-select:none}
+.add .plus{display:none;margin-left:auto;width:24px;height:24px;line-height:23px;text-align:center;border-radius:5px;background:var(--red);color:#fff;font-size:18px}
+.ln:hover>.add .no,.ln:hover>*>.add .no,.add:focus-visible .no{display:none}
+.ln:hover>.add .plus,.ln:hover>*>.add .plus,.add:focus-visible .plus{display:block}
+.ln.has{background:var(--redbg)}.ln.sel{background:var(--hl)}.ln.has .no{color:var(--red);font-weight:700}
+.box{border:1px solid var(--line);border-left:3px solid var(--red);border-radius:5px;background:var(--bg);color:var(--fg);margin:8px 0;padding:10px 14px;font:14px/1.65 "Yu Gothic UI","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP",sans-serif;white-space:normal}
+.box.done{border-left-color:var(--ok)}
+.box .meta{display:flex;gap:10px;align-items:center;color:var(--sub);font-size:12.5px}
+.box .meta i{flex:1}.box .meta button{border:0;background:none;color:#1b62c4;cursor:pointer;padding:2px 4px}
+.box .txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.box pre{margin:6px 0;padding:6px 10px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 Consolas,"Noto Sans Mono CJK JP",monospace}
+.old{background:var(--redbg)}.new{background:var(--add)}
+.reply{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);white-space:pre-wrap}
+.box label{display:block;font-size:12.5px;color:var(--sub);margin-top:6px}
+textarea{display:block;width:100%;min-height:76px;border:1px solid #aab3bb;border-radius:4px;padding:7px 9px;resize:vertical;background:#fff}
+textarea.sg{font:13px/1.6 Consolas,"Noto Sans Mono CJK JP",monospace}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.act .hint{flex:1;color:var(--sub);font-size:12px}
+.err{color:var(--red);margin-top:6px}.err:empty{display:none}
+tr.th-row>td{padding:2px 10px;background:var(--side)}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}aside{display:none}main{padding-right:16px}}
+</style></head><body>
+<header><b>{{TITLE}}</b><span class="sp"></span><span id="stale" role="status" hidden>文書が更新されました<button class="b" onclick="location.reload()">再読み込み</button></span><span id="count" role="status"></span><button class="b" id="whole">文書全体へのコメント</button></header>
+<div class="wrap">
+<aside><div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="toc">目次</button><button role="tab" aria-selected="false" data-tab="list">コメント</button></div>
+<nav class="pane" id="toc">{{TOC}}</nav><div class="pane" id="list" hidden></div>
+<div class="note">行の左の + でコメントを書きます。入力欄を開いたまま別の行の + を Shift を押しながらクリックすると、範囲を指定できます。<br>保存先: {{SAVE}}</div></aside>
+<main id="doc"><div id="top"></div><details id="past" hidden><summary></summary></details>{{BODY}}</main></div>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+let lines=[],comments=[],form=null;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const row=n=>$(`.ln[data-l="${n}"]`);
+const range=(a,b)=>a===0?'文書全体':a===b?`${a}行目`:`${a}〜${b}行目`;
+async function api(method,url,body){
+  let r;try{r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:body&&JSON.stringify(body)})}
+  catch{throw Error('サーバーに接続できません。akaire.py serve が動いているか確認してください。入力内容はこの画面に残っています。')}
+  const d=await r.json();if(!r.ok)throw Error(d.error);return d}
+// 行の直後に要素を差し込む。表の行なら1セルの行で包む
+function place(n,node){
+  const l=n?row(n):null;
+  if(!l){$('#top').append(node);return}
+  let slot=l.nextElementSibling;
+  if(!slot||!slot.classList.contains('slot')){
+    if(l.tagName==='TR'){slot=el('tr','slot th-row');const td=el('td');td.colSpan=l.children.length;slot.append(td)}
+    else slot=el('div','slot');
+    l.after(slot)}
+  (slot.tagName==='TR'?slot.firstChild:slot).append(node)}
+function tidy(){$$('.slot').forEach(s=>{if(!$('.box',s))s.remove()})}
+function mark(){
+  $$('.has,.sel').forEach(x=>x.classList.remove('has','sel'));
+  for(const c of comments)if(c.at&&c.status==='open')for(let i=c.at;i<=c.at_end;i++)row(i)?.classList.add('has');
+  if(form&&form.a)for(let i=form.a;i<=form.b;i++)row(i)?.classList.add('sel')}
+function card(c){
+  const d=el('div','box'+(c.status==='done'?' done':''));d.dataset.id=c.id;
+  const m=el('div','meta');m.append(el('b','',c.status==='done'?'対応済み':'未対応'),el('i','',c.at==null?`${c.section}（元の行は変更済み）`:range(c.at,c.at_end)));
+  const b=(t,f)=>{const x=el('button','',t);x.type='button';x.onclick=()=>f().catch(e=>err.textContent=e.message);m.append(x)};
+  const err=el('div','err');
+  b('編集',async()=>open_({edit:c,node:d}));
+  b(c.status==='done'?'未対応に戻す':'対応済みにする',async()=>update(await api('PUT','/api/comments/'+c.id,{status:c.status==='done'?'open':'done'})));
+  b('削除',async()=>{if(confirm('このコメントを削除しますか？'))update(await api('DELETE','/api/comments/'+c.id))});
+  d.append(m);
+  if(c.comment)d.append(el('div','txt',c.comment));
+  if(c.suggestion||c.at==null&&c.original)d.append(el('pre','old',c.original));
+  if(c.suggestion)d.append(el('pre','new',c.suggestion));
+  if(c.reply)d.append(el('div','reply','返信: '+c.reply));
+  d.append(err);return d}
+function draw(){
+  $$('.box').forEach(x=>{if(!form||x!==form.node)x.remove()});
+  for(const c of comments)if(!(form&&form.edit&&form.edit.id===c.id))c.at==null&&c.status==='done'?$('#past').append(card(c)):place(c.at==null?0:c.at_end,card(c));
+  const past=$$('#past .box').length;$('#past').hidden=!past;$('#past summary').textContent=`元の行が変わった対応済みコメント（${past}件）`;
+  if(form)place(form.b,form.node);
+  tidy();mark();
+  const o=comments.filter(c=>c.status==='open').length;
+  $('#count').textContent=`未対応 ${o}件、全 ${comments.length}件`;
+  $('[data-tab=list]').textContent=`コメント (${comments.length})`;
+  const L=$('#list');L.replaceChildren();
+  if(!comments.length)L.append(el('div','note','コメントはまだありません。'));
+  for(const c of comments){const i=el('button','item '+c.status);i.append(el('small','',`${c.status==='done'?'対応済み　':''}${c.at==null?'元の行は変更済み':range(c.at,c.at_end)}　${c.section.split(' > ').pop()}`),el('span','',c.comment||'修正文: '+c.suggestion));
+    i.onclick=()=>{const x=$(`.box[data-id="${c.id}"]`);if(x?.closest('details'))x.closest('details').open=true;x?.scrollIntoView({block:'center'})};L.append(i)}}
+function update(d){comments=d.comments;draw()}
+const dirty=()=>form&&(form.t.value!==form.t0||(!form.s.hidden&&form.s.value!==form.s0));
+function close_(){form.node.remove();form=null;draw()}
+function original(){return form.a?lines.slice(form.a-1,form.b).join('\n'):''}
+function head(){form.h.textContent=form.edit?'コメントを編集':range(form.a,form.b)+'へのコメント'}
+function open_({a=0,b=a,edit=null}){
+  if(form){if(dirty()&&!confirm('入力中のコメントを破棄しますか？')){form.t.focus();return}form.node.remove();form=null}
+  const n=el('div','box'),h=el('div','meta'),t=el('textarea'),l=el('label','','コメント（どう直してほしいか）'),sl=el('label','','修正文（この行を次の文に置き換える）'),s=el('textarea','sg'),e=el('div','err');
+  const act=el('div','act'),sg=el('button','b','修正文も書く'),ca=el('button','b','キャンセル'),ok=el('button','b main','保存');
+  for(const x of[sg,ca,ok])x.type='button';
+  l.append(t);sl.append(s);act.append(sg,el('span','hint','Ctrl+Enter で保存'),ca,ok);n.append(h,l,sl,e,act);
+  form={a:edit?edit.at??0:a,b:edit?edit.at_end??0:b,edit,node:n,h,t,s,t0:edit?.comment??'',s0:edit?.suggestion??''};
+  t.value=form.t0;s.value=form.s0;
+  const show=v=>{s.hidden=sl.hidden=!v;sg.textContent=v?'修正文をやめる':'修正文も書く'};
+  show(!!form.s0);sg.hidden=!(edit?edit.original:a);
+  sg.onclick=()=>{if(s.hidden){s.value=form.s0=edit?edit.suggestion||edit.original:original();show(true);s.style.height=Math.max(76,s.scrollHeight+4)+'px';s.focus()}else show(false)};
+  ca.onclick=()=>{if(!dirty()||confirm('入力中のコメントを破棄しますか？'))close_()};
+  ok.onclick=async()=>{
+    const orig=edit?edit.original:original();
+    // 原文のままの修正文は、修正指示として意味がないので送らない
+    const sv=s.hidden||s.value===orig?'':s.value;
+    ok.disabled=true;e.textContent='';
+    try{const d=edit?await api('PUT','/api/comments/'+edit.id,{comment:t.value,suggestion:sv}):await api('POST','/api/comments',{start_line:form.a,end_line:form.b,original:orig,comment:t.value,suggestion:sv});
+      form.node.remove();form=null;update(d)}
+    catch(x){e.textContent=x.message;ok.disabled=false}};
+  n.onkeydown=k=>{if(k.key==='Enter'&&(k.ctrlKey||k.metaKey)&&!k.isComposing&&!ok.disabled)ok.click()};
+  head();draw();t.focus();if(!form.a)n.scrollIntoView({block:'center'})}
+$('#doc').addEventListener('click',k=>{
+  const b=k.target.closest('.add');if(!b)return;const n=+b.dataset.add;
+  if(k.shiftKey&&form&&!form.edit&&form.a){
+    const keep=!form.s.hidden&&form.s.value===form.s0;
+    form.a=Math.min(form.a,n);form.b=Math.max(form.b,n);
+    if(keep)form.s.value=form.s0=original();
+    head();draw();form.t.focus()}
+  else open_({a:n})});
+$('#whole').onclick=()=>open_({a:0});
+$('#toc').onclick=k=>{const a=k.target.closest('a');if(a){k.preventDefault();const y=row(a.dataset.go).getBoundingClientRect().top+scrollY-64;scrollTo(0,y)}};
+$$('[data-tab]').forEach(b=>b.onclick=()=>$$('[data-tab]').forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);$('#'+x.dataset.tab).hidden=!on}));
+addEventListener('beforeunload',k=>{if(dirty())k.preventDefault()});
+// 画面の外（Claudeやコマンド）での変更を取り込む。本文が変わったときは、入力中の内容を守るため知らせるだけにする
+async function poll(){
+  if(document.hidden||!lines.length)return;
+  let d;try{d=await api('GET','/api/doc')}catch{return}
+  if(JSON.stringify(d.lines)!==JSON.stringify(lines))$('#stale').hidden=false;
+  else if(!form&&JSON.stringify(d.comments)!==JSON.stringify(comments))update(d)}
+setInterval(poll,4000);
+api('GET','/api/doc').then(d=>{lines=d.lines;update(d)}).catch(e=>$('#count').textContent=e.message);
+</script></body></html>
